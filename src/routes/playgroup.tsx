@@ -73,28 +73,28 @@ const REASSURANCE_ITEMS = [
 
 const PHOTO_ITEMS = [
   {
-    src: 'gallery/activityroom.jpg',
+    src: 'campus/activityroom.jpg',
     alt: 'Playgroup activity room at Indo-German School, Kasturi Nagar',
   },
   {
-    src: 'gallery/hygienic.jpg',
+    src: 'campus/hygienic.jpg',
     alt: 'Safe, hygienic play school washroom for toddlers',
   },
   {
-    src: 'gallery/classrooms.jpg',
+    src: 'campus/classrooms.jpg',
     alt: 'Bright, toddler-friendly playgroup classroom',
   },
   {
-    src: 'gallery/IMG_5904.jpg',
+    src: 'campus/IMG_5961.jpg',
     alt: 'Toddlers at play in our Kasturi Nagar playgroup',
   },
   {
-    src: 'gallery/IMG_5938.jpg',
+    src: 'campus/IMG_5915.jpg',
     alt: 'Playgroup children exploring the outdoor play area',
   },
   {
-    src: 'gallery/IMG_5952.jpg',
-    alt: 'Story time in the Indo-German School playgroup',
+    src: 'campus/cooking.jpg',
+    alt: 'Playgroup children rolling dough in a hands-on activity',
   },
 ]
 
