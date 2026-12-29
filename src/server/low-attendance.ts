@@ -1,4 +1,4 @@
-import { eq, gte, sql } from 'drizzle-orm'
+import { and, eq, gte, lte, sql } from 'drizzle-orm'
 import { db } from '#/db'
 import {
   attendance,
@@ -8,19 +8,19 @@ import {
 } from '#/db/schema'
 import { schoolToday } from '#/lib/fee-math'
 import {
-  LOW_ATTENDANCE_DAYS,
   LOW_ATTENDANCE_PERCENT,
+  RECENT_PERIOD,
+  periodRange,
 } from '#/lib/low-attendance'
 
-// Students present on fewer than 75% of their marked days in the last 30
-// days, lowest first. Late counts as not present, as in the other attendance
+// Students present on fewer than 75% of their marked days in a period (the
+// last 30 days unless given), lowest first. Late counts as not present, as in the other attendance
 // rates. Shared by the dashboard alert's count and the Low attendance tab, so
 // the two always agree.
 //
 // No role check here: call it only from server functions that do one.
-export async function findLowAttendance() {
-  const from = new Date(`${schoolToday()}T00:00:00Z`)
-  from.setUTCDate(from.getUTCDate() - LOW_ATTENDANCE_DAYS)
+export async function findLowAttendance(period: string = RECENT_PERIOD) {
+  const { from, to } = periodRange(period, schoolToday())
 
   const countOf = (status: string) =>
     sql<number>`SUM(CASE WHEN ${attendance.status} = ${status} THEN 1 ELSE 0 END)`.mapWith(
@@ -47,7 +47,7 @@ export async function findLowAttendance() {
       eq(attendance.studentUserId, studentProfiles.id),
     )
     .leftJoin(classes, sql`${classes.id} = ${effectiveClassId}`)
-    .where(gte(attendance.date, from.toISOString().slice(0, 10)))
+    .where(and(gte(attendance.date, from), lte(attendance.date, to)))
     .groupBy(studentProfiles.id)
     .having(sql`${present} * 100 < ${marked} * ${LOW_ATTENDANCE_PERCENT}`)
     .orderBy(sql`CAST(${present} AS REAL) / ${marked}`)

@@ -277,8 +277,10 @@ function DocsPage() {
                 </Steps>
                 <Tip>
                   The <Strong>Low Attendance</Strong> tab lists students present
-                  on fewer than 75% of their marked days in the last 30 days,
-                  lowest first. Late days don&apos;t count as present.
+                  on fewer than 75% of their marked days, lowest first. It opens
+                  on the last 30 days, which is what the dashboard alert counts;
+                  use <Strong>Period</Strong> to see a whole school year or one
+                  month. Late days don&apos;t count as present.
                 </Tip>
               </>
             )}

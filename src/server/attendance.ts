@@ -13,6 +13,7 @@ import {
 import { schoolToday } from '#/lib/fee-math'
 import { getSession } from './auth'
 import { requireRole } from './auth-utils'
+import { LOW_ATTENDANCE_PERIOD } from '#/lib/low-attendance'
 import { findLowAttendance } from './low-attendance'
 
 // Who last saved a record. Every save re-stamps all rows in it, so this is
@@ -205,10 +206,24 @@ export const listAttendance = createServerFn({ method: 'GET' })
     return result
   })
 
-export const listLowAttendance = createServerFn({ method: 'GET' }).handler(
+export const listLowAttendance = createServerFn({ method: 'GET' })
+  .inputValidator(z.object({ period: z.string().regex(LOW_ATTENDANCE_PERIOD) }))
+  .handler(async ({ data }) => {
+    await requireRole(['admin', 'staff'])
+    return findLowAttendance(data.period)
+  })
+
+// Months (YYYY-MM) that have any attendance, for the period dropdown.
+export const listAttendanceMonths = createServerFn({ method: 'GET' }).handler(
   async () => {
     await requireRole(['admin', 'staff'])
-    return findLowAttendance()
+    const rows = await db
+      .selectDistinct({
+        month: sql<string>`substr(${attendance.date}, 1, 7)`,
+      })
+      .from(attendance)
+      .where(lte(attendance.date, schoolToday()))
+    return rows.map((r) => r.month)
   },
 )
 
