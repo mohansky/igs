@@ -1,9 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { requireRouteRole, useIsAuditor } from '#/lib/route-guards'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { format } from 'date-fns'
 import { getContactSubmissions, updateSubmissionStatus } from '#/server/contact'
+import { listEnquiries } from '#/server/enquiries'
+import { classFromText, phoneKey } from '#/lib/enquiries'
+import { schoolToday } from '#/lib/fee-math'
+import { EnquiryFormDialog } from '#/components/dashboard/EnquiryFormDialog'
 import {
   Card,
   CardContent,
@@ -43,6 +47,14 @@ function SubmissionsPage() {
     queryKey: ['contact-submissions'],
     queryFn: () => getContactSubmissions(),
   })
+
+  const { data: enquiries, isSuccess: enquiriesLoaded } = useQuery({
+    queryKey: ['enquiries'],
+    queryFn: () => listEnquiries(),
+  })
+  const enquiryPhones = new Set(
+    (enquiries ?? []).map((e) => phoneKey(e.parentPhone)).filter(Boolean),
+  )
 
   const filtered =
     filter === 'all'
@@ -218,6 +230,55 @@ function SubmissionsPage() {
                         <p className="mt-1 whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-sm">
                           {submission.message}
                         </p>
+                      </div>
+
+                      {/* Copy to Enquiries */}
+                      <div className="flex flex-wrap items-center gap-3">
+                        {!isAuditor && enquiriesLoaded && (
+                          <EnquiryFormDialog
+                            enquiries={enquiries}
+                            initial={{
+                              parentName: submission.name,
+                              parentPhone: submission.phone,
+                              parentEmail: submission.email,
+                              classSought: classFromText(
+                                submission.childAgeOrClass ?? '',
+                              ),
+                              enquiryDate: schoolToday(
+                                submission.createdAt
+                                  ? new Date(submission.createdAt)
+                                  : undefined,
+                              ),
+                              source: 'Website form',
+                              notes: [
+                                submission.childAgeOrClass &&
+                                  `Child's age / class: ${submission.childAgeOrClass}`,
+                                submission.message,
+                              ]
+                                .filter(Boolean)
+                                .join('\n'),
+                            }}
+                            trigger={
+                              <Button size="sm">Add to Enquiries</Button>
+                            }
+                            onSaved={() =>
+                              queryClient.invalidateQueries({
+                                queryKey: ['enquiries'],
+                              })
+                            }
+                          />
+                        )}
+                        {enquiryPhones.has(phoneKey(submission.phone)) && (
+                          <span className="text-sm text-muted-foreground">
+                            This phone number is already in{' '}
+                            <Link
+                              to="/dashboard/enquiries"
+                              className="text-primary underline"
+                            >
+                              Enquiries
+                            </Link>
+                          </span>
+                        )}
                       </div>
 
                       {/* Status actions */}

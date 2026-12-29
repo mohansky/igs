@@ -625,19 +625,31 @@ function DocsPage() {
               <li>
                 <NavLink>Enquiries</NavLink> tracks admission enquiries from
                 phone calls and walk-ins. Click <Strong>New Enquiry</Strong> to
-                add one with the child&apos;s and parent&apos;s details and how
-                they heard about the school.
+                add one. Only the parent&apos;s name, phone and enquiry date are
+                required; add the rest later with <Strong>Edit details</Strong>.
+                You&apos;ll see a note if the phone number is already on another
+                enquiry.
+              </li>
+              <li>
+                Open an enquiry and use <Strong>Log a call or message</Strong>{' '}
+                to record what was said and set the next follow-up date. Each
+                entry is added to the notes with the date and your name.
+              </li>
+              <li>
+                <Strong>Follow-up due</Strong> lists open enquiries whose
+                follow-up date is today or has passed, oldest first. Use the
+                search box to find a family by name, phone or email.
               </li>
               <li>
                 Move each enquiry along with its status buttons:{' '}
                 <Strong>New</Strong> → <Strong>Visit Scheduled</Strong> →{' '}
-                <Strong>Visited</Strong> → <Strong>Applied</Strong>, or{' '}
-                <Strong>Closed</Strong>.
+                <Strong>Visited</Strong> → <Strong>Applied</Strong> →{' '}
+                <Strong>Admitted</Strong>, or <Strong>Closed</Strong> if they
+                aren&apos;t joining. When you close one, pick the reason.
               </li>
               <li>
-                Set a <Strong>campus visit date and time</Strong> and keep{' '}
-                <Strong>internal notes</Strong> on the enquiry. The tabs at the
-                top filter by status, with counts.
+                Set a <Strong>campus visit date and time</Strong> on the
+                enquiry. The tabs at the top filter by status, with counts.
               </li>
             </Bullets>
           </Section>
@@ -664,6 +676,11 @@ function DocsPage() {
                 Click a message to expand it, then mark it <Strong>Read</Strong>
                 , <Strong>Replied</Strong> or <Strong>Archived</Strong>. Marking
                 it Replied records <Strong>Replied by</Strong> with your name.
+              </li>
+              <li>
+                Click <Strong>Add to Enquiries</Strong> to open a new enquiry
+                filled in from the message. Check it, then save. A note appears
+                if the phone number is already in Enquiries.
               </li>
             </Bullets>
           </Section>

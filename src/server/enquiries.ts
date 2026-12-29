@@ -1,19 +1,13 @@
 import { createServerFn } from '@tanstack/react-start'
 import { db } from '#/db'
 import { enquiries } from '#/db/schema'
-import { desc, eq } from 'drizzle-orm'
+import { desc, eq, sql } from 'drizzle-orm'
 import { z } from 'zod'
+import { ENQUIRY_STATUSES } from '#/lib/enquiries'
+import { schoolToday } from '#/lib/fee-math'
 import { requireRole } from './auth-utils'
 
-export const enquiryStatus = z.enum([
-  'new',
-  'visit-scheduled',
-  'visited',
-  'applied',
-  'closed',
-])
-
-export type EnquiryStatus = z.infer<typeof enquiryStatus>
+const enquiryStatus = z.enum(ENQUIRY_STATUSES)
 
 const dateString = z
   .string()
@@ -22,8 +16,14 @@ const dateString = z
 // `source` is free-form in practice (real rows contain e.g. "Google"), so it's
 // bounded rather than enumerated.
 const enquiryFields = {
-  childName: z.string().trim().min(1).max(200),
+  // Often not known on a first call; stored as '' (the column is NOT NULL).
+  childName: z.string().trim().max(200),
   childDob: dateString.nullish(),
+  classSought: z.string().max(50).nullish(),
+  joiningYear: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/, 'Expected YYYY-YY')
+    .nullish(),
   parentName: z.string().trim().min(1).max(200),
   parentOccupation: z.string().max(200).nullish(),
   parentPhone: z.string().trim().min(1).max(30),
@@ -36,7 +36,8 @@ const enquiryFields = {
     .string()
     .regex(/^\d{2}:\d{2}$/, 'Expected HH:mm')
     .nullish(),
-  notes: z.string().max(2000).nullish(),
+  followUpDate: dateString.nullish(),
+  notes: z.string().max(10000).nullish(),
 }
 
 export type Enquiry = typeof enquiries.$inferSelect
@@ -70,6 +71,7 @@ export const updateEnquiry = createServerFn({ method: 'POST' })
         .object({
           ...enquiryFields,
           status: enquiryStatus,
+          closeReason: z.string().max(200).nullish(),
           assignedToUserId: z.string().nullish(),
         })
         .partial(),
@@ -80,6 +82,33 @@ export const updateEnquiry = createServerFn({ method: 'POST' })
     const [row] = await db
       .update(enquiries)
       .set({ ...data.updates, updatedAt: new Date() })
+      .where(eq(enquiries.id, data.id))
+      .returning()
+    return row
+  })
+
+// ── Log a call / message ──────────────────────────────────────
+
+// Adds a dated line to the top of the notes. Done in SQL so two people logging
+// at the same time can't overwrite each other.
+export const logEnquiryUpdate = createServerFn({ method: 'POST' })
+  .inputValidator(
+    z.object({
+      id: z.number().int().positive(),
+      text: z.string().trim().min(1).max(500),
+      followUpDate: dateString.nullable(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const session = await requireRole(['admin', 'staff'])
+    const line = `${schoolToday()} (${session.user.name}): ${data.text}`
+    const [row] = await db
+      .update(enquiries)
+      .set({
+        notes: sql`${line} || coalesce(char(10) || ${enquiries.notes}, '')`,
+        followUpDate: data.followUpDate,
+        updatedAt: new Date(),
+      })
       .where(eq(enquiries.id, data.id))
       .returning()
     return row

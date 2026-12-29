@@ -102,8 +102,10 @@ export const contactSubmissions = sqliteTable('contact_submissions', {
 export const enquiries = sqliteTable('enquiries', {
   id: integer({ mode: 'number' }).primaryKey({ autoIncrement: true }),
   // Child
-  childName: text('child_name').notNull(),
+  childName: text('child_name').notNull(), // '' when not known yet
   childDob: text('child_dob'),
+  classSought: text('class_sought'), // Playgroup | Nursery | LKG | UKG
+  joiningYear: text('joining_year'), // academic year, e.g. 2027-28
   // Parent / guardian
   parentName: text('parent_name').notNull(),
   parentOccupation: text('parent_occupation'),
@@ -112,12 +114,14 @@ export const enquiries = sqliteTable('enquiries', {
   address: text(),
   // Enquiry
   enquiryDate: text('enquiry_date').notNull(), // YYYY-MM-DD
-  source: text(), // word of mouth | google | social | hoarding | other
+  source: text(), // see ENQUIRY_SOURCES in lib/enquiries.ts
   // Campus visit appointment
   visitDate: text('visit_date'), // YYYY-MM-DD
   visitTime: text('visit_time'), // HH:mm
   // Workflow
-  status: text().notNull().default('new'), // new | visit-scheduled | visited | applied | closed
+  status: text().notNull().default('new'), // see ENQUIRY_STATUSES in lib/enquiries.ts
+  followUpDate: text('follow_up_date'), // YYYY-MM-DD
+  closeReason: text('close_reason'), // why they didn't join; closed only
   notes: text(), // internal staff notes
   assignedToUserId: text('assigned_to_user_id').references(() => user.id),
   createdAt: integer('created_at', { mode: 'timestamp' }).default(
