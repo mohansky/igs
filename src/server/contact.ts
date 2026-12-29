@@ -91,13 +91,21 @@ export const submitContactForm = createServerFn({ method: 'POST' })
       const resendApiKey = process.env.RESEND_API_KEY
       if (resendApiKey) {
         const resend = new Resend(resendApiKey)
-        await resend.emails.send({
+        // Comma-separated list of recipients.
+        const to = (
+          process.env.CONTACT_NOTIFICATION_EMAIL ?? 'info@indogermanschool.com'
+        )
+          .split(',')
+          .map((address) => address.trim())
+          .filter(Boolean)
+        // Resend reports a rejected send in `error`; it doesn't throw.
+        const { error } = await resend.emails.send({
           from:
             process.env.RESEND_FROM_EMAIL ??
             'IGS Contact <noreply@indo-german.school>',
-          to:
-            process.env.CONTACT_NOTIFICATION_EMAIL ??
-            'admin@indo-german.school',
+          to,
+          // "Reply" in the inbox goes to the parent, not the sending address.
+          replyTo: data.email,
           subject: `New Contact Enquiry — ${data.name}`,
           react: ContactNotification({
             name: data.name,
@@ -111,6 +119,11 @@ export const submitContactForm = createServerFn({ method: 'POST' })
             }),
           }),
         })
+        if (error) {
+          console.error('Failed to send contact notification email:', error)
+        }
+      } else {
+        console.error('RESEND_API_KEY is not set; contact email not sent.')
       }
     } catch (err) {
       // Log but don't fail the submission if email fails

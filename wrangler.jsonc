@@ -27,7 +27,8 @@
     "R2_ACCOUNT_ID": "83d4d6746ea272718c8c962ecf89a8cb",
     "R2_BUCKET_NAME": "igs",
     "RESEND_FROM_EMAIL": "IGS <mail@mohankumar.dev>",
-    "CONTACT_NOTIFICATION_EMAIL": "mail@mohankumar.dev",
+    // Who gets website form submissions; comma-separated.
+    "CONTACT_NOTIFICATION_EMAIL": "info@indogermanschool.com,mail@mohankumar.dev",
     // Poster QR code (/wa): WhatsApp redirect target and the GA4 property
     // that counts scans. The GA4 API secret is a secret, not a var:
     // wrangler secret put GA4_API_SECRET
