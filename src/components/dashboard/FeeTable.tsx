@@ -119,6 +119,8 @@ const statusBadgeVariant = (status: string) => {
 
 export function FeeTable({
   fees,
+  defaultStatus,
+  onStatusChange,
   onRecordPayment,
   onEditFee,
   onDeleteFee,
@@ -126,6 +128,10 @@ export function FeeTable({
   onBulkDelete,
 }: {
   fees: FeeRecord[]
+  /** Status filter to start with, e.g. 'overdue'. */
+  defaultStatus?: string
+  /** Called with the status filter's value; undefined when it shows all. */
+  onStatusChange?: (status: string | undefined) => void
   onRecordPayment: (fee: FeeRecord) => void
   onEditFee: (fee: FeeRecord) => void
   onDeleteFee: (fee: FeeRecord) => void
@@ -578,6 +584,14 @@ export function FeeTable({
         enableSelection={Boolean(onBulkPay || onBulkDelete)}
         onSelectionChange={setSelected}
         onFilteredRowsChange={setFilteredRows}
+        defaultFilters={
+          defaultStatus ? [{ id: 'status', value: defaultStatus }] : undefined
+        }
+        onFiltersChange={(filters) =>
+          onStatusChange?.(
+            filters.find((f) => f.id === 'status')?.value as string | undefined,
+          )
+        }
         showDatePicker
         dateField="dueDate"
         datePickerExtras={monthFilterExtras}

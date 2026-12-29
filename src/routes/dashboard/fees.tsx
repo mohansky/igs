@@ -48,7 +48,12 @@ function tabsFor(role: string): FeeTab[] {
 
 export const Route = createFileRoute('/dashboard/fees')({
   // ?tab=concessions etc., so tabs can be linked to (and old pages redirect).
-  validateSearch: (search: Record<string, unknown>): { tab?: FeeTab } => ({
+  // ?status=overdue opens the fee table on every year's overdue fees; the
+  // dashboard alert links to it.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { tab?: FeeTab; status?: 'overdue' } => ({
+    status: search.status === 'overdue' ? 'overdue' : undefined,
     tab: FEE_TABS.includes(search.tab as FeeTab)
       ? (search.tab as FeeTab)
       : undefined,
@@ -108,6 +113,17 @@ function FeesPage() {
       search: { tab: tab === tabs[0] ? undefined : (tab as FeeTab) },
       replace: true,
     })
+  // Keep the URL in step with the table's status filter.
+  const setOverdueOnly = (overdueOnly: boolean) => {
+    if (overdueOnly === (search.status === 'overdue')) return
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        status: overdueOnly ? 'overdue' : undefined,
+      }),
+      replace: true,
+    })
+  }
 
   return (
     <div className="space-y-6">
@@ -125,7 +141,10 @@ function FeesPage() {
           </TabsList>
           {tabs.includes('fees') && (
             <TabsContent value="fees" className="mt-4">
-              <AdminFeesTab />
+              <AdminFeesTab
+                overdueOnly={search.status === 'overdue'}
+                onOverdueOnlyChange={setOverdueOnly}
+              />
             </TabsContent>
           )}
           <TabsContent value="concessions" className="mt-4">
@@ -146,7 +165,13 @@ function FeesPage() {
 }
 
 // All students' fees, with create/pay/edit/delete. Admin only.
-function AdminFeesTab() {
+function AdminFeesTab({
+  overdueOnly,
+  onOverdueOnlyChange,
+}: {
+  overdueOnly: boolean
+  onOverdueOnlyChange: (overdueOnly: boolean) => void
+}) {
   const queryClient = useQueryClient()
 
   const [selectedFee, setSelectedFee] = useState<FeeRecord | null>(null)
@@ -159,7 +184,11 @@ function AdminFeesTab() {
     queryFn: () => listFees({ data: {} }) as Promise<FeeRecord[]>,
   })
   // Table, totals and CSV export all follow the chosen academic year.
-  const { year, setYear, years, yearFees } = useFeeYear(fees)
+  // An overdue link starts on all years: old dues count in the alert too.
+  const { year, setYear, years, yearFees } = useFeeYear(
+    fees,
+    overdueOnly ? ALL_YEARS : null,
+  )
 
   const invalidateFees = () =>
     queryClient.invalidateQueries({ queryKey: ['fees'] })
@@ -260,6 +289,8 @@ function AdminFeesTab() {
           <FeeTable
             key={year}
             fees={yearFees}
+            defaultStatus={overdueOnly ? 'overdue' : undefined}
+            onStatusChange={(s) => onOverdueOnlyChange(s === 'overdue')}
             onRecordPayment={handleRecordPayment}
             onEditFee={handleEditFee}
             onDeleteFee={handleDeleteFee}

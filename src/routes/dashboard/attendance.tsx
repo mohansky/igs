@@ -3,18 +3,32 @@ import { useQuery } from '@tanstack/react-query'
 import { AttendanceMarker } from '#/components/dashboard/AttendanceMarker'
 import { AttendanceHistory } from '#/components/dashboard/AttendanceHistory'
 import { AttendanceLog } from '#/components/dashboard/AttendanceLog'
+import { LowAttendance } from '#/components/dashboard/LowAttendance'
 import { getChildrenByParent } from '#/server/students'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '#/components/ui/tabs'
 import { Skeleton } from '#/components/ui/skeleton'
 import { Card, CardContent } from '#/components/ui/card'
 
+const ATTENDANCE_TABS = ['mark', 'history', 'low'] as const
+type AttendanceTab = (typeof ATTENDANCE_TABS)[number]
+
 export const Route = createFileRoute('/dashboard/attendance')({
+  // ?tab=low etc., so the dashboard alert can link to a tab.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { tab?: AttendanceTab } => ({
+    tab: ATTENDANCE_TABS.includes(search.tab as AttendanceTab)
+      ? (search.tab as AttendanceTab)
+      : undefined,
+  }),
   component: AttendancePage,
 })
 
 function AttendancePage() {
   const { session } = Route.useRouteContext()
   const userRole = (session.user as { role?: string }).role ?? 'student'
+  const { tab = 'mark' } = Route.useSearch()
+  const navigate = Route.useNavigate()
   const isStaffOrAdmin = userRole === 'admin' || userRole === 'staff'
   // Auditors are view-only: the history log, no marking.
   const isAuditor = userRole === 'auditor'
@@ -26,16 +40,31 @@ function AttendancePage() {
       {isAuditor ? (
         <AttendanceLog />
       ) : isStaffOrAdmin ? (
-        <Tabs defaultValue="mark">
+        <Tabs
+          value={tab}
+          onValueChange={(next) =>
+            navigate({
+              // The first tab is the default, so leave it out of the URL.
+              search: {
+                tab: next === 'mark' ? undefined : (next as AttendanceTab),
+              },
+              replace: true,
+            })
+          }
+        >
           <TabsList>
             <TabsTrigger value="mark">Mark Attendance</TabsTrigger>
             <TabsTrigger value="history">View History</TabsTrigger>
+            <TabsTrigger value="low">Low Attendance</TabsTrigger>
           </TabsList>
           <TabsContent value="mark">
             <AttendanceMarker />
           </TabsContent>
           <TabsContent value="history">
             <AttendanceLog />
+          </TabsContent>
+          <TabsContent value="low">
+            <LowAttendance />
           </TabsContent>
         </Tabs>
       ) : (

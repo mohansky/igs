@@ -13,6 +13,7 @@ import {
 import { schoolToday } from '#/lib/fee-math'
 import { getSession } from './auth'
 import { requireRole } from './auth-utils'
+import { findLowAttendance } from './low-attendance'
 
 // Who last saved a record. Every save re-stamps all rows in it, so this is
 // "last saved by", not "first marked by".
@@ -203,6 +204,13 @@ export const listAttendance = createServerFn({ method: 'GET' })
 
     return result
   })
+
+export const listLowAttendance = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    await requireRole(['admin', 'staff'])
+    return findLowAttendance()
+  },
+)
 
 export const getStudentAttendance = createServerFn({ method: 'GET' })
   .inputValidator(

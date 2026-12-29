@@ -14,6 +14,7 @@ import {
   classes,
 } from '#/db/schema'
 import { requireRole } from './auth-utils'
+import { findLowAttendance } from './low-attendance'
 import { formatCurrency } from '#/lib/utils'
 
 export const getDashboardStats = createServerFn({ method: 'GET' }).handler(
@@ -125,28 +126,7 @@ export const getDashboardStats = createServerFn({ method: 'GET' }).handler(
       )
 
     // Alerts: low attendance students (last 30 days, <75%)
-    const thirtyDaysAgo = new Date()
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
-    const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split('T')[0]
-
-    const lowAttendanceResult = await db
-      .select({
-        count: sql<number>`COUNT(*)`,
-      })
-      .from(
-        db
-          .select({
-            studentUserId: attendance.studentUserId,
-            rate: sql<number>`CAST(SUM(CASE WHEN ${attendance.status} = 'present' THEN 1 ELSE 0 END) AS REAL) / COUNT(*)`,
-          })
-          .from(attendance)
-          .where(gte(attendance.date, thirtyDaysAgoStr))
-          .groupBy(attendance.studentUserId)
-          .having(
-            sql`CAST(SUM(CASE WHEN ${attendance.status} = 'present' THEN 1 ELSE 0 END) AS REAL) / COUNT(*) < 0.75`,
-          )
-          .as('low_att'),
-      )
+    const lowAttendance = await findLowAttendance()
 
     // Alerts: unread submissions
     const [unreadSubs] = await db
@@ -391,7 +371,7 @@ export const getDashboardStats = createServerFn({ method: 'GET' }).handler(
       },
       alerts: {
         overdueFeesCount: Number(feeStats[0].overdueCount) || 0,
-        lowAttendanceCount: Number(lowAttendanceResult[0]?.count) || 0,
+        lowAttendanceCount: lowAttendance.length,
         unreadSubmissionsCount: unreadSubs.count,
       },
       counts: {

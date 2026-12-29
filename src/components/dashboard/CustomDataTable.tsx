@@ -80,6 +80,7 @@ export function CustomDataTable<TData, TValue>(
     pgSize,
     filters = [],
     defaultFilters,
+    onFiltersChange,
     hiddenColumns,
     filtersExtras,
     summarySlot,
@@ -196,6 +197,13 @@ export function CustomDataTable<TData, TValue>(
     )
     cb(selected)
   }, [rowSelection])
+
+  const onFiltersChangeRef = React.useRef(onFiltersChange)
+  onFiltersChangeRef.current = onFiltersChange
+
+  React.useEffect(() => {
+    onFiltersChangeRef.current?.(columnFilters)
+  }, [columnFilters])
 
   const filteredRowsForParent = React.useMemo(
     () => table.getFilteredRowModel().rows.map((r) => r.original),

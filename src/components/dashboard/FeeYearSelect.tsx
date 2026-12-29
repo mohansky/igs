@@ -15,9 +15,13 @@ import {
 } from '#/lib/fee-years'
 
 // Academic-year filter state for a fee list: opens on the current year
-// (or the latest year with fees) until the user picks one.
-export function useFeeYear<T extends { dueDate: string }>(fees: T[]) {
-  const [picked, setPicked] = useState<string | null>(null)
+// (or the latest year with fees) until the user picks one, unless `initial`
+// says otherwise.
+export function useFeeYear<T extends { dueDate: string }>(
+  fees: T[],
+  initial: string | null = null,
+) {
+  const [picked, setPicked] = useState<string | null>(initial)
   const years = useMemo(() => feeYears(fees), [fees])
   const year = picked ?? defaultFeeYear(years)
   const yearFees = useMemo(() => filterFeesByYear(fees, year), [fees, year])

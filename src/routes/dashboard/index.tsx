@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, linkOptions } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '#/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
@@ -269,50 +269,48 @@ function AdminDashboard({
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            {stats.recentTransactions.length > 0 && (
-              <Card>
-                <CardHeader className="flex-row items-center justify-between space-y-0">
-                  <CardTitle className="text-base">
-                    Recent Transactions
-                  </CardTitle>
-                  <Link to="/dashboard/expenses">
-                    <span className="text-sm text-primary hover:underline">
-                      View all
-                    </span>
-                  </Link>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {stats.recentTransactions.map((txn) => (
-                    <div
-                      key={txn.id}
-                      className="flex items-center justify-between rounded-md border px-3 py-2"
-                    >
-                      <div>
-                        <p className="text-sm font-medium">
-                          {txn.description || txn.category}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatDate(txn.date)} · {txn.category}
-                        </p>
-                      </div>
-                      <span
-                        className={cn(
-                          'text-sm font-medium',
-                          txn.type === 'income'
-                            ? 'text-green-600'
-                            : 'text-red-600',
-                        )}
-                      >
-                        {txn.type === 'income' ? '+' : '-'}
-                        {formatCurrency(txn.amount)}
-                      </span>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            )}
+            <TransactionCategoryCard />
           </div>
-          <TransactionCategoryCard />
+          {stats.recentTransactions.length > 0 && (
+            <Card>
+              <CardHeader className="flex-row items-center justify-between space-y-0">
+                <CardTitle className="text-base">Recent Transactions</CardTitle>
+                <Link to="/dashboard/expenses">
+                  <span className="text-sm text-primary hover:underline">
+                    View all
+                  </span>
+                </Link>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {stats.recentTransactions.map((txn) => (
+                  <div
+                    key={txn.id}
+                    className="flex items-center justify-between gap-3 rounded-md border px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {txn.description || txn.category}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatDate(txn.date)} · {txn.category}
+                      </p>
+                    </div>
+                    <span
+                      className={cn(
+                        'shrink-0 text-sm font-medium',
+                        txn.type === 'income'
+                          ? 'text-green-600'
+                          : 'text-red-600',
+                      )}
+                    >
+                      {txn.type === 'income' ? '+' : '-'}
+                      {formatCurrency(txn.amount)}
+                    </span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
         </div>
       </section>
 
@@ -841,9 +839,9 @@ function TransactionCategoryCard() {
             selected range.
           </p>
         ) : (
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
             <MultiSegmentDonut
-              size={120}
+              size={240}
               segments={slices.map((s) => ({
                 label: s.label,
                 value: s.value,
@@ -853,7 +851,7 @@ function TransactionCategoryCard() {
               centerLabel={`${slices.length}`}
               centerSubLabel={slices.length === 1 ? 'category' : 'categories'}
             />
-            <ul className="min-w-40 flex-1 space-y-1 text-xs">
+            <ul className="min-w-56 flex-1 space-y-1.5 text-sm">
               {slices.map((s) => (
                 <li key={s.label} className="flex items-center gap-2">
                   <span
@@ -868,7 +866,7 @@ function TransactionCategoryCard() {
                   <span className="ml-auto font-medium">
                     {formatCurrency(s.value)}
                   </span>
-                  <span className="w-8 shrink-0 text-right text-muted-foreground">
+                  <span className="w-10 shrink-0 text-right text-muted-foreground">
                     {pct(s.value)}%
                   </span>
                 </li>
@@ -878,7 +876,7 @@ function TransactionCategoryCard() {
                 <span className="ml-auto font-medium">
                   {formatCurrency(total)}
                 </span>
-                <span className="w-8 shrink-0" />
+                <span className="w-10 shrink-0" />
               </li>
             </ul>
           </div>
@@ -1179,21 +1177,27 @@ function AlertsCard({ alerts }: { alerts: Stats['alerts'] }) {
     {
       label: 'Overdue fees',
       count: alerts.overdueFeesCount,
-      to: '/dashboard/fees',
+      link: linkOptions({
+        to: '/dashboard/fees',
+        search: { status: 'overdue' },
+      }),
       icon: Invoice02Icon,
       color: 'text-red-600',
     },
     {
       label: 'Low attendance (<75%)',
       count: alerts.lowAttendanceCount,
-      to: '/dashboard/attendance',
+      link: linkOptions({
+        to: '/dashboard/attendance',
+        search: { tab: 'low' },
+      }),
       icon: Calendar03Icon,
       color: 'text-amber-600',
     },
     {
       label: 'Unread submissions',
       count: alerts.unreadSubmissionsCount,
-      to: '/dashboard/submissions',
+      link: linkOptions({ to: '/dashboard/submissions' }),
       icon: FileAttachmentIcon,
       color: 'text-blue-600',
     },
@@ -1224,7 +1228,7 @@ function AlertsCard({ alerts }: { alerts: Stats['alerts'] }) {
       </CardHeader>
       <CardContent className="space-y-2">
         {items.map((item) => (
-          <Link key={item.label} to={item.to}>
+          <Link key={item.label} {...item.link}>
             <div className="flex items-center gap-3 rounded-md border px-3 py-2 transition-colors hover:bg-muted/50">
               <item.icon className={cn('size-4', item.color)} />
               <span className="flex-1 text-sm">{item.label}</span>

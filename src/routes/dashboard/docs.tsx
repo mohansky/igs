@@ -169,6 +169,11 @@ function DocsPage() {
                 </li>
               )}
               <li>
+                Click an alert to see the list behind it:{' '}
+                {isAdmin && <>overdue fees from every year, </>}
+                students with low attendance, or the submissions.
+              </li>
+              <li>
                 <Strong>Birthdays this month</Strong> (students and staff),{' '}
                 <Strong>Upcoming Events</Strong> and{' '}
                 <Strong>Recent Activity</Strong> appear below.
@@ -270,6 +275,11 @@ function DocsPage() {
                     shown.
                   </li>
                 </Steps>
+                <Tip>
+                  The <Strong>Low Attendance</Strong> tab lists students present
+                  on fewer than 75% of their marked days in the last 30 days,
+                  lowest first. Late days don&apos;t count as present.
+                </Tip>
               </>
             )}
           </Section>

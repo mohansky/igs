@@ -42,6 +42,8 @@ type BaseProps<TData, TValue> = {
   filters?: FilterConfig[]
   /** Initial column filter values, e.g. default a Year filter to the current year. */
   defaultFilters?: ColumnFiltersState
+  /** Called with the column filters on mount and whenever they change. */
+  onFiltersChange?: (filters: ColumnFiltersState) => void
   /** Column ids that are never shown but can still be filtered on, e.g. a
    *  Status filter for a value displayed elsewhere in the row. */
   hiddenColumns?: string[]
