@@ -104,7 +104,7 @@ export function Values({
             <SketchLeaf size={60} color="var(--accent-2)" />
           </div>
           <p className="pledge-quote">{pledge.quote}</p>
-          <div className="pledge-attr">{pledge.attribution}</div>
+          {/* <div className="pledge-attr">{pledge.attribution}</div> */}
         </div>
       </section>
     </>
