@@ -818,6 +818,30 @@ function DocsPage() {
               </li>
             </Bullets>
 
+            <SubHeading>Timings</SubHeading>
+            <Bullets>
+              <li>
+                The <Strong>Timings</Strong> tab sums up one month: each
+                person&apos;s average sign-in, sign-out and hours, and how often
+                they came in after <Strong>08:40</Strong>, when teachers are
+                expected. That is for information; only a sign-in after{' '}
+                <Strong>09:15</Strong> counts as late.
+              </li>
+              <li>
+                <Strong>Left early</Strong> means 30 minutes or more before most
+                others that day, so short days don&apos;t count against anyone.
+              </li>
+              <li>
+                <Strong>Exceptions</Strong> lists the late and left-early days.
+                Click a name to see all of that person&apos;s days.
+              </li>
+              <li>
+                Days with a missing time, or where the check-in and check-out
+                filled in for you were never changed, count as{' '}
+                <Strong>Not confirmed</Strong> and those times aren&apos;t used.
+              </li>
+            </Bullets>
+
             <SubHeading>Leave balances</SubHeading>
             <Bullets>
               <li>

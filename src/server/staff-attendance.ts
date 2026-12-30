@@ -186,11 +186,15 @@ export const listStaffAttendance = createServerFn({ method: 'GET' })
         userId: staffAttendance.userId,
         staffName: user.name,
         staffEmail: user.email,
+        // To tell times nobody changed from ones that were entered.
+        defaultCheckIn: staffProfiles.defaultCheckIn,
+        defaultCheckOut: staffProfiles.defaultCheckOut,
         markedByName: markedBy.name,
         markedAt: staffAttendance.updatedAt,
       })
       .from(staffAttendance)
       .leftJoin(user, eq(staffAttendance.userId, user.id))
+      .leftJoin(staffProfiles, eq(staffProfiles.userId, staffAttendance.userId))
       .leftJoin(markedBy, eq(markedBy.id, staffAttendance.markedByUserId))
 
     const result =

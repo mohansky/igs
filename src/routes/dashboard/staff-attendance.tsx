@@ -22,6 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '#/components/ui/tabs'
 import { CustomDataTable } from '#/components/dashboard/CustomDataTable'
 import { Skeleton } from '#/components/ui/skeleton'
 import { schoolToday } from '#/lib/fee-math'
+import { StaffTimings } from '#/components/dashboard/StaffTimings'
 import { ConfirmDialog } from '#/components/dashboard/ConfirmDialog'
 import {
   clearStaffAttendance,
@@ -683,6 +684,7 @@ function StaffAttendancePage() {
             <TabsTrigger value="mark">Mark Attendance</TabsTrigger>
           )}
           <TabsTrigger value="history">View History</TabsTrigger>
+          <TabsTrigger value="timings">Timings</TabsTrigger>
         </TabsList>
         {!isAuditor && (
           <TabsContent value="mark">
@@ -691,6 +693,9 @@ function StaffAttendancePage() {
         )}
         <TabsContent value="history">
           <StaffAttendanceHistory />
+        </TabsContent>
+        <TabsContent value="timings">
+          <StaffTimings />
         </TabsContent>
       </Tabs>
     </div>
