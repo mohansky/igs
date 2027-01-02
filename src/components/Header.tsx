@@ -23,7 +23,11 @@ export default function Header() {
   const { data: session } = authClient.useSession()
   const [open, setOpen] = useState(false)
   const matchRoute = useMatchRoute()
-  const isDashboard = !!matchRoute({ to: '/dashboard', fuzzy: true })
+  // One button for both: Login for visitors, Dashboard once signed in.
+  const account = session
+    ? ({ to: '/dashboard', label: 'Dashboard' } as const)
+    : ({ to: '/sign-in', label: 'Login' } as const)
+  const isAccountPage = !!matchRoute({ to: account.to, fuzzy: true })
 
   return (
     <header className="sticky top-0 z-50">
@@ -40,7 +44,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop nav */}
-          <div className="hidden items-center gap-7 text-[15px] font-medium md:flex">
+          <div className="hidden items-center gap-7 text-[15px] font-medium min-[1200px]:flex">
             {header.nav.map((item: { label: string; to: string }) => (
               <Link
                 key={item.to}
@@ -54,10 +58,10 @@ export default function Header() {
             ))}
           </div>
 
-          <div className="ml-auto flex items-center gap-1.5 md:ml-0 md:gap-2">
+          <div className="ml-auto flex items-center gap-1.5 min-[1200px]:ml-0 min-[1200px]:gap-2">
             <a
               href={`tel:${header.phone}`}
-              className="hidden md:block"
+              className="hidden min-[1200px]:block"
               title={`Call us at ${header.phone}`}
             >
               <Button
@@ -71,7 +75,7 @@ export default function Header() {
             </a>
             <a
               href={`mailto:${header.email}`}
-              className="hidden md:block"
+              className="hidden min-[1200px]:block"
               title={`Email us at ${header.email}`}
             >
               <Button
@@ -87,7 +91,7 @@ export default function Header() {
 
             <Link
               to="/admissions"
-              className="hidden md:inline-flex"
+              className="hidden min-[1200px]:inline-flex"
               title="Apply now"
             >
               <span className="btn-paper btn-accent">
@@ -98,17 +102,15 @@ export default function Header() {
               </span>
             </Link>
 
-            {session && (
-              <Link
-                to="/dashboard"
-                className="hidden md:block"
-                title="Dashboard"
-              >
-                <Button variant={isDashboard ? 'default' : 'outline'} size="sm">
-                  Dashboard
-                </Button>
-              </Link>
-            )}
+            <Link
+              to={account.to}
+              className="hidden min-[1200px]:block"
+              title={account.label}
+            >
+              <Button variant={isAccountPage ? 'default' : 'outline'} size="sm">
+                {account.label}
+              </Button>
+            </Link>
 
             {/* Mobile hamburger */}
             <Sheet open={open} onOpenChange={setOpen}>
@@ -116,7 +118,7 @@ export default function Header() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="md:hidden"
+                  className="min-[1200px]:hidden"
                   aria-label="Open menu"
                 >
                   <MenuIcon size={36} />
@@ -167,22 +169,20 @@ export default function Header() {
                       </span>
                     </Link>
                   </SheetClose>
-                  {session && (
-                    <SheetClose asChild>
-                      <Link
-                        to="/dashboard"
-                        onClick={() => setOpen(false)}
-                        className="mt-2 block"
+                  <SheetClose asChild>
+                    <Link
+                      to={account.to}
+                      onClick={() => setOpen(false)}
+                      className="mt-2 block"
+                    >
+                      <Button
+                        variant={isAccountPage ? 'default' : 'outline'}
+                        className="w-full"
                       >
-                        <Button
-                          variant={isDashboard ? 'default' : 'outline'}
-                          className="w-full"
-                        >
-                          Dashboard
-                        </Button>
-                      </Link>
-                    </SheetClose>
-                  )}
+                        {account.label}
+                      </Button>
+                    </Link>
+                  </SheetClose>
                 </div>
               </SheetContent>
             </Sheet>
