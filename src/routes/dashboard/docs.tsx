@@ -43,6 +43,7 @@ function DocsPage() {
     { id: 'enquiries', title: 'Enquiries', show: viewsSchool },
     { id: 'submissions', title: 'Contact Submissions', show: viewsSchool },
     { id: 'calendar', title: 'Calendar', show: true },
+    { id: 'downloads', title: 'Downloads', show: viewsSchool },
     { id: 'staff', title: 'Staff', show: viewsAdmin },
     { id: 'staff-attendance', title: 'Staff Attendance', show: viewsAdmin },
     { id: 'salaries', title: 'Staff Salaries', show: viewsAdmin },
@@ -742,6 +743,34 @@ function DocsPage() {
       </Section>
 
       <Separator />
+
+      {/* Downloads */}
+      {viewsSchool && (
+        <>
+          <Section id="downloads" title={titleOf('downloads')}>
+            <Bullets>
+              <li>
+                <NavLink>Downloads</NavLink> has the staff forms and documents,
+                such as the handbook and the leave request form.
+              </li>
+              <li>
+                Click <Strong>Open</Strong> to read a file in a new tab, or{' '}
+                <Strong>Download</Strong> to save it.
+              </li>
+              {isAdmin && (
+                <li>
+                  To add a file, upload it to the <Strong>downloads</Strong>{' '}
+                  folder of the R2 bucket. The title comes from the file name:
+                  Leave-Request-form.pdf shows as Leave Request Form. To replace
+                  a file, upload the new one with the same name.
+                </li>
+              )}
+            </Bullets>
+          </Section>
+
+          <Separator />
+        </>
+      )}
 
       {/* Staff — admin */}
       {viewsAdmin && (

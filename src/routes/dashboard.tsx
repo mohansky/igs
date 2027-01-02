@@ -62,6 +62,7 @@ import {
   UnfoldMoreIcon,
   UserSearch01Icon,
   Image01Icon,
+  FileDownloadIcon,
 } from 'hugeicons-react'
 import {
   Avatar,
@@ -144,6 +145,13 @@ const navItems: NavItem[] = [
     roles: ['admin', 'staff'],
     group: 'main',
     icon: StudentIcon,
+  },
+  {
+    to: '/dashboard/downloads',
+    label: 'Downloads',
+    roles: ['admin', 'staff'],
+    group: 'main',
+    icon: FileDownloadIcon,
   },
   {
     to: '/dashboard/my-attendance',

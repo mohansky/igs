@@ -37,6 +37,7 @@ import { Route as DashboardFeeSummaryRouteImport } from './routes/dashboard/fee-
 import { Route as DashboardFeeCategoriesRouteImport } from './routes/dashboard/fee-categories'
 import { Route as DashboardExpensesRouteImport } from './routes/dashboard/expenses'
 import { Route as DashboardEnquiriesRouteImport } from './routes/dashboard/enquiries'
+import { Route as DashboardDownloadsRouteImport } from './routes/dashboard/downloads'
 import { Route as DashboardDocsRouteImport } from './routes/dashboard/docs'
 import { Route as DashboardConcessionsRouteImport } from './routes/dashboard/concessions'
 import { Route as DashboardClassesRouteImport } from './routes/dashboard/classes'
@@ -49,6 +50,7 @@ import { Route as DashboardStudentsNewRouteImport } from './routes/dashboard/stu
 import { Route as DashboardStudentsStudentIdRouteImport } from './routes/dashboard/students.$studentId'
 import { Route as DashboardStaffNewRouteImport } from './routes/dashboard/staff.new'
 import { Route as DashboardStaffStaffIdRouteImport } from './routes/dashboard/staff.$staffId'
+import { Route as ApiDownloadsNameRouteImport } from './routes/api/downloads/$name'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardStaffStaffIdSlipSalaryIdRouteImport } from './routes/dashboard/staff_.$staffId.slip.$salaryId'
 
@@ -193,6 +195,11 @@ const DashboardEnquiriesRoute = DashboardEnquiriesRouteImport.update({
   path: '/enquiries',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardDownloadsRoute = DashboardDownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardDocsRoute = DashboardDocsRouteImport.update({
   id: '/docs',
   path: '/docs',
@@ -254,6 +261,11 @@ const DashboardStaffStaffIdRoute = DashboardStaffStaffIdRouteImport.update({
   path: '/staff/$staffId',
   getParentRoute: () => DashboardRoute,
 } as any)
+const ApiDownloadsNameRoute = ApiDownloadsNameRouteImport.update({
+  id: '/api/downloads/$name',
+  path: '/api/downloads/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -286,6 +298,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/classes': typeof DashboardClassesRoute
   '/dashboard/concessions': typeof DashboardConcessionsRoute
   '/dashboard/docs': typeof DashboardDocsRoute
+  '/dashboard/downloads': typeof DashboardDownloadsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/expenses': typeof DashboardExpensesRoute
   '/dashboard/fee-categories': typeof DashboardFeeCategoriesRoute
@@ -302,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/downloads/$name': typeof ApiDownloadsNameRoute
   '/dashboard/staff/$staffId': typeof DashboardStaffStaffIdRoute
   '/dashboard/staff/new': typeof DashboardStaffNewRoute
   '/dashboard/students/$studentId': typeof DashboardStudentsStudentIdRoute
@@ -329,6 +343,7 @@ export interface FileRoutesByTo {
   '/dashboard/classes': typeof DashboardClassesRoute
   '/dashboard/concessions': typeof DashboardConcessionsRoute
   '/dashboard/docs': typeof DashboardDocsRoute
+  '/dashboard/downloads': typeof DashboardDownloadsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/expenses': typeof DashboardExpensesRoute
   '/dashboard/fee-categories': typeof DashboardFeeCategoriesRoute
@@ -345,6 +360,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/downloads/$name': typeof ApiDownloadsNameRoute
   '/dashboard/staff/$staffId': typeof DashboardStaffStaffIdRoute
   '/dashboard/staff/new': typeof DashboardStaffNewRoute
   '/dashboard/students/$studentId': typeof DashboardStudentsStudentIdRoute
@@ -374,6 +390,7 @@ export interface FileRoutesById {
   '/dashboard/classes': typeof DashboardClassesRoute
   '/dashboard/concessions': typeof DashboardConcessionsRoute
   '/dashboard/docs': typeof DashboardDocsRoute
+  '/dashboard/downloads': typeof DashboardDownloadsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/expenses': typeof DashboardExpensesRoute
   '/dashboard/fee-categories': typeof DashboardFeeCategoriesRoute
@@ -390,6 +407,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/downloads/$name': typeof ApiDownloadsNameRoute
   '/dashboard/staff/$staffId': typeof DashboardStaffStaffIdRoute
   '/dashboard/staff/new': typeof DashboardStaffNewRoute
   '/dashboard/students/$studentId': typeof DashboardStudentsStudentIdRoute
@@ -420,6 +438,7 @@ export interface FileRouteTypes {
     | '/dashboard/classes'
     | '/dashboard/concessions'
     | '/dashboard/docs'
+    | '/dashboard/downloads'
     | '/dashboard/enquiries'
     | '/dashboard/expenses'
     | '/dashboard/fee-categories'
@@ -436,6 +455,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/dashboard/'
     | '/api/auth/$'
+    | '/api/downloads/$name'
     | '/dashboard/staff/$staffId'
     | '/dashboard/staff/new'
     | '/dashboard/students/$studentId'
@@ -463,6 +483,7 @@ export interface FileRouteTypes {
     | '/dashboard/classes'
     | '/dashboard/concessions'
     | '/dashboard/docs'
+    | '/dashboard/downloads'
     | '/dashboard/enquiries'
     | '/dashboard/expenses'
     | '/dashboard/fee-categories'
@@ -479,6 +500,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/dashboard'
     | '/api/auth/$'
+    | '/api/downloads/$name'
     | '/dashboard/staff/$staffId'
     | '/dashboard/staff/new'
     | '/dashboard/students/$studentId'
@@ -507,6 +529,7 @@ export interface FileRouteTypes {
     | '/dashboard/classes'
     | '/dashboard/concessions'
     | '/dashboard/docs'
+    | '/dashboard/downloads'
     | '/dashboard/enquiries'
     | '/dashboard/expenses'
     | '/dashboard/fee-categories'
@@ -523,6 +546,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/dashboard/'
     | '/api/auth/$'
+    | '/api/downloads/$name'
     | '/dashboard/staff/$staffId'
     | '/dashboard/staff/new'
     | '/dashboard/students/$studentId'
@@ -549,6 +573,7 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiDownloadsNameRoute: typeof ApiDownloadsNameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -749,6 +774,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardEnquiriesRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/downloads': {
+      id: '/dashboard/downloads'
+      path: '/downloads'
+      fullPath: '/dashboard/downloads'
+      preLoaderRoute: typeof DashboardDownloadsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/docs': {
       id: '/dashboard/docs'
       path: '/docs'
@@ -833,6 +865,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardStaffStaffIdRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/api/downloads/$name': {
+      id: '/api/downloads/$name'
+      path: '/api/downloads/$name'
+      fullPath: '/api/downloads/$name'
+      preLoaderRoute: typeof ApiDownloadsNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -856,6 +895,7 @@ interface DashboardRouteChildren {
   DashboardClassesRoute: typeof DashboardClassesRoute
   DashboardConcessionsRoute: typeof DashboardConcessionsRoute
   DashboardDocsRoute: typeof DashboardDocsRoute
+  DashboardDownloadsRoute: typeof DashboardDownloadsRoute
   DashboardEnquiriesRoute: typeof DashboardEnquiriesRoute
   DashboardExpensesRoute: typeof DashboardExpensesRoute
   DashboardFeeCategoriesRoute: typeof DashboardFeeCategoriesRoute
@@ -885,6 +925,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardClassesRoute: DashboardClassesRoute,
   DashboardConcessionsRoute: DashboardConcessionsRoute,
   DashboardDocsRoute: DashboardDocsRoute,
+  DashboardDownloadsRoute: DashboardDownloadsRoute,
   DashboardEnquiriesRoute: DashboardEnquiriesRoute,
   DashboardExpensesRoute: DashboardExpensesRoute,
   DashboardFeeCategoriesRoute: DashboardFeeCategoriesRoute,
@@ -930,6 +971,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiDownloadsNameRoute: ApiDownloadsNameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

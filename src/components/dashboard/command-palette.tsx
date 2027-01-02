@@ -24,6 +24,7 @@ import {
   ChartBarLineIcon,
   Tag01Icon,
   UserSearch01Icon,
+  FileDownloadIcon,
 } from 'hugeicons-react'
 import { cn } from '#/lib/utils'
 
@@ -100,6 +101,13 @@ const NAV_LINKS: NavLink[] = [
     to: '/dashboard/submissions',
     roles: ['admin', 'staff'],
     icon: FileAttachmentIcon,
+  },
+  {
+    kind: 'nav',
+    label: 'Downloads',
+    to: '/dashboard/downloads',
+    roles: ['admin', 'staff'],
+    icon: FileDownloadIcon,
   },
   {
     kind: 'nav',
